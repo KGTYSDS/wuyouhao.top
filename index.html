@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="我的生活点滴 —— 周记录、成就与分享">
+<title>我的生活点滴</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232563eb'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif'>滴</text></svg>">
+<script src="vendor/lunar.min.js"></script>
+<script src="data.js"></script>
+<style>
+  /* ============ 主题变量 ============ */
+  :root {
+    --bg: #edf0f8;
+    --card: #f6f8fd;
+    --card-2: #eef2fb;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --line: #e2e8f5;
+    --pill-blue-bg: #dbeafe;
+    --pill-blue-text: #2563eb;
+    --pill-green-bg: #dcfce7;
+    --pill-green-text: #16a34a;
+    --pill-amber-bg: #fef3c7;
+    --pill-amber-text: #b45309;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --purple: #7c3aed;
+    --nav-bg: rgba(255,255,255,0.92);
+    --shadow: 0 6px 20px rgba(30,41,59,0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --card: #182235;
+    --card-2: #1f2c44;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --line: #2a3a55;
+    --pill-blue-bg: rgba(37,99,235,0.22);
+    --pill-blue-text: #93c5fd;
+    --pill-green-bg: rgba(22,163,74,0.22);
+    --pill-green-text: #86efac;
+    --pill-amber-bg: rgba(180,83,9,0.22);
+    --pill-amber-text: #fcd34d;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59,130,246,0.18);
+    --purple: #a78bfa;
+    --nav-bg: rgba(15,23,42,0.92);
+    --shadow: 0 6px 20px rgba(0,0,0,0.3);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    transition: background 0.3s ease, color 0.3s ease;
+    padding-bottom: 84px; /* 底部导航占位 */
+  }
+  @media (min-width: 768px) { body { padding-bottom: 0; } }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 18px 40px; }
+
+  /* ============ 卡片 ============ */
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+    transition: background 0.3s ease;
+  }
+  .card + .card { margin-top: 18px; }
+
+  h1 { font-size: 28px; font-weight: 800; margin: 0; letter-spacing: 0.01em; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+  .sub { color: var(--text-muted); font-size: 14px; margin: 0; }
+  .muted { color: var(--text-muted); }
+
+  /* ============ 顶部栏 ============ */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .top-nav { display: none; gap: 6px; }
+  @media (min-width: 768px) { .top-nav { display: flex; } }
+  .nav-link {
+    padding: 8px 16px; border-radius: 999px; font-size: 14px; color: var(--text-muted);
+    text-decoration: none; cursor: pointer; border: 1px solid transparent;
+  }
+  .nav-link.active, .nav-link:hover { background: var(--accent-soft); color: var(--accent); }
+
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ============ 头部日期卡 ============ */
+  .hero { margin-bottom: 18px; }
+  .hero-date { font-size: 15px; color: var(--text-muted); margin-top: 6px; }
+  .hero-lunar { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+  .hero-ganzhi { font-size: 13px; color: var(--purple); margin-top: 4px; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .stat-num { font-size: 34px; font-weight: 800; line-height: 1.1; }
+  .stat-label { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    margin-top: 14px;
+  }
+  .pill-blue { background: var(--pill-blue-bg); color: var(--pill-blue-text); }
+  .pill-green { background: var(--pill-green-bg); color: var(--pill-green-text); }
+  .pill-amber { background: var(--pill-amber-bg); color: var(--pill-amber-text); }
+
+  /* 进度条 */
+  .progress-track { background: var(--card-2); border-radius: 999px; height: 12px; overflow: hidden; margin-top: 12px; }
+  .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--purple), #ec4899); width: 0%; transition: width 0.8s ease; }
+
+  /* ============ 分享卡片 ============ */
+  .share-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) { .share-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .share-grid { grid-template-columns: repeat(3, 1fr); } }
+  .share-card { background: var(--card-2); border-radius: 20px; padding: 18px; }
+  .share-title { font-weight: 700; font-size: 16px; }
+  .share-desc { font-size: 14px; color: var(--text-muted); margin-top: 8px; line-height: 1.6; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag { font-size: 12px; padding: 5px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text-muted); }
+
+  /* ============ 月份选择器 ============ */
+  .month-bar { display: flex; align-items: center; gap: 10px; margin: 18px 0; }
+  .month-scroll { flex: 1; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+  .month-scroll::-webkit-scrollbar { display: none; }
+  .month-inner { display: flex; gap: 10px; }
+  .month-item {
+    flex: 0 0 auto; padding: 9px 17px; border-radius: 999px; font-size: 14px;
+    background: var(--card-2); border: 1px solid var(--line); color: var(--text-muted);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .month-item.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .month-arrow {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ============ 记录卡片 ============ */
+  .record-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 640px) { .record-grid { grid-template-columns: 1fr 1fr; } }
+  .record-card { background: var(--card); border-radius: 24px; padding: 20px; box-shadow: var(--shadow); }
+  .record-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mood { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); }
+  .mood-dot { width: 14px; height: 14px; border-radius: 999px; display: inline-block; }
+  .mood-good { background: linear-gradient(135deg, #4ade80, #22c55e); }
+  .mood-normal { background: linear-gradient(135deg, #facc15, #f59e0b); }
+  .mood-quiet { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+  .mood-tired { background: linear-gradient(135deg, #94a3b8, #64748b); }
+  .record-date { font-size: 13px; color: var(--text-muted); margin: 10px 0; }
+  .record-text { font-size: 15px; line-height: 1.7; }
+
+  /* ============ 底部导航（移动） ============ */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--nav-bg); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-around; padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 768px) { .bottom-nav { display: none; } }
+  .bottom-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); text-decoration: none; cursor: pointer; padding: 4px 12px; }
+  .bottom-item.active { color: var(--accent); }
+
+  /* ============ 弹窗 ============ */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box { width: 100%; max-width: 520px; max-height: 78vh; overflow-y: auto; background: var(--card); border-radius: 24px; padding: 22px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-close { border: 1px solid var(--line); background: var(--card-2); border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--text); cursor: pointer; }
+  .milestone { background: var(--card-2); border-radius: 18px; padding: 16px; }
+  .milestone + .milestone { margin-top: 12px; }
+  .milestone-date { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+  .section { margin-top: 28px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div>
+      <h1>我的生活点滴</h1>
+    </div>
+    <nav class="top-nav" id="topNav">
+      <a class="nav-link active" href="#today">今天</a>
+      <a class="nav-link" href="#achieve">成就</a>
+      <a class="nav-link" href="#share">分享</a>
+      <a class="nav-link" href="#records">记录</a>
+    </nav>
+    <button class="icon-btn" id="themeBtn" title="切换深浅主题">
+      <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+
+  <!-- 今天：日期 + 年度进度 -->
+  <section id="today">
+    <div class="card hero">
+      <h1 id="titleText">今日记录</h1>
+      <div class="hero-date" id="dateSolar">--</div>
+      <div class="hero-lunar" id="dateLunar">--</div>
+      <div class="hero-ganzhi" id="dateGanzhi">--</div>
+
+      <div class="stats-grid">
+        <div>
+          <div class="stat-label">今年进度</div>
+          <div class="stat-num" id="yearPercent">0%</div>
+          <div class="progress-track"><div class="progress-fill" id="yearBar"></div></div>
+        </div>
+        <div>
+          <div class="stat-label">个人周刊</div>
+          <div class="stat-num" id="weeklyCount">0</div>
+          <span class="pill pill-blue" id="weeklyPill">持续累计</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 成就记录（跨年度累计） -->
+  <section id="achieve" class="section">
+    <div class="section-head">
+      <div>
+        <h2>我的成就记录</h2>
+        <p class="sub">过往所有年度累积下来的里程碑</p>
+      </div>
+    </div>
+    <div class="card" onclick="openModal()">
+      <div class="stats-grid" style="margin-top:0">
+        <div>
+          <div class="stat-label">累计里程碑</div>
+          <div class="stat-num" id="totalAchieve">0</div>
+        </div>
+        <div>
+          <div class="stat-label">最新完成时间</div>
+          <div class="stat-num" id="latestAchieveDate" style="font-size:22px">--</div>
+        </div>
+      </div>
+      <div class="pill pill-green">点击查看全部详情</div>
+    </div>
+  </section>
+
+  <!-- 我的分享 -->
+  <section id="share" class="section">
+    <div class="section-head">
+      <div>
+        <h2>我的分享</h2>
+        <p class="sub">已经沉淀下来、可以马上跟别人讲清楚的东西</p>
+      </div>
+    </div>
+    <div class="share-grid" id="shareGrid"></div>
+  </section>
+
+  <!-- 本年度点滴 -->
+  <section id="records" class="section">
+    <div class="section-head">
+      <div>
+        <h2>本年度点滴</h2>
+        <p class="sub">每周记录一点生活，慢慢看见变化</p>
+      </div>
+    </div>
+
+    <div class="month-bar">
+      <button class="month-arrow" id="scrollLeft" aria-label="向左">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="month-scroll" id="scrollWrap">
+        <div class="month-inner" id="monthWrap"></div>
+      </div>
+      <button class="month-arrow" id="scrollRight" aria-label="向右">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="record-grid" id="recordGrid"></div>
+  </section>
+
+</div>
+
+<!-- 底部导航（移动端） -->
+<nav class="bottom-nav" id="bottomNav">
+  <a class="bottom-item active" href="#today">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+    今天
+  </a>
+  <a class="bottom-item" href="#achieve">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+    成就
+  </a>
+  <a class="bottom-item" href="#share">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    分享
+  </a>
+  <a class="bottom-item" href="#records">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    记录
+  </a>
+</nav>
+
+<!-- 成就弹窗 -->
+<div class="modal-mask" id="modalMask" onclick="closeModalByBg(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>里程碑详情</h2>
+      <button class="modal-close" onclick="closeModal()">关闭</button>
+    </div>
+    <div id="modalList"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   页面逻辑 · 一般不需要修改
+   内容请编辑 data.js，或用 admin.html 表单生成后覆盖 data.js
+   ============================================================ */
+const SITE = window.SITE_DATA || {};
+const achievements = SITE.achievements || [];
+const shares = SITE.shares || [];
+const records = SITE.records || [];
+
+function esc(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function monthOf(r) {
+  if (Number.isInteger(r.month) && r.month >= 1 && r.month <= 12) return r.month;
+  const m = String(r.date || "").match(/(?:^|\D)(\d{4})[.\-/](\d{1,2})/);
+  return m ? Number(m[2]) : 0;
+}
+
+const moodMap = {
+  good:   { dot: "mood-good",   label: "很好" },
+  normal: { dot: "mood-normal", label: "平稳" },
+  quiet:  { dot: "mood-quiet",  label: "安静" },
+  tired:  { dot: "mood-tired",  label: "疲惫" }
+};
+const monthNames = ["全部","一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+
+/* ---------- 主题切换 ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(name) {
+  document.documentElement.setAttribute("data-theme", name);
+  localStorage.setItem("journal-theme", name);
+  document.getElementById("iconMoon").style.display  = name === "light" ? "none" : "block";
+  document.getElementById("iconSun").style.display  = name === "light" ? "block" : "none";
+}
+function initTheme() {
+  const saved = localStorage.getItem("journal-theme");
+  setTheme(saved || "light");
+}
+themeBtn.onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  setTheme(cur === "light" ? "dark" : "light");
+};
+
+/* ---------- 日期：公历 + 农历 + 干支纳音 ---------- */
+function fillDateInfo() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  document.getElementById("dateSolar").textContent = `${y} 年 ${m} 月 ${d} 日`;
+  if (typeof Solar === "undefined") {
+    document.getElementById("dateLunar").textContent = "农历库未加载（离线时仅显示公历）";
+    document.getElementById("dateGanzhi").textContent = "";
+    return;
+  }
+  try {
+    const lunar = Solar.fromDate(now).getLunar();
+    document.getElementById("dateLunar").textContent = lunar.toString();
+    const ganZhi = lunar.getYearInGanZhi() + "年 " + lunar.getMonthInGanZhi() + "月 " + lunar.getDayInGanZhi() + "日";
+    document.getElementById("dateGanzhi").textContent = ganZhi + "，纳音：" + lunar.getYearNaYin();
+  } catch (e) {
+    document.getElementById("dateGanzhi").textContent = "";
+  }
+}
+
+/* ---------- 年度进度 ---------- */
+function updateYearProgress() {
+  const year = new Date().getFullYear();
+  const start = new Date(year, 0, 1);
+  const end = new Date(year, 11, 31);
+  const now = new Date();
+  const percent = Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100)).toFixed(1);
+  document.getElementById("yearPercent").textContent = percent + "%";
+  document.getElementById("yearBar").style.width = percent + "%";
+}
+
+/* ---------- 成就统计 ---------- */
+function renderAchieveStats() {
+  const weeklyList = achievements.filter(a => a.type === "weekly");
+  const sorted = achievements.slice().sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById("weeklyCount").textContent = weeklyList.length;
+  document.getElementById("totalAchieve").textContent = achievements.length;
+  document.getElementById("latestAchieveDate").textContent = sorted[0] ? sorted[0].date : "—";
+}
+
+/* ---------- 成就弹窗 ---------- */
+function openModal() {
+  const sorted = achievements.slice().sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById("modalList").innerHTML = sorted.map(a => `
+    <div class="milestone">
+      <div class="share-title">${esc(a.title)}</div>
+      <div class="share-desc">${esc(a.desc)}</div>
+      <div class="milestone-date">${esc(a.date)}${a.type === "weekly" ? " · 周刊" : " · 里程碑"}</div>
+    </div>
+  `).join("");
+  document.getElementById("modalMask").classList.add("show");
+}
+function closeModal() { document.getElementById("modalMask").classList.remove("show"); }
+function closeModalByBg(e) { if (e.target.id === "modalMask") closeModal(); }
+
+/* ---------- 分享卡片 ---------- */
+function renderShares() {
+  document.getElementById("shareGrid").innerHTML = shares.map(s => `
+    <div class="share-card">
+      <div class="share-title">${esc(s.title)}</div>
+      <div class="share-desc">${esc(s.desc)}</div>
+      <div class="tag-row">
+        ${(s.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+      </div>
+      <span class="pill ${s.level === "可分享" ? "pill-green" : "pill-amber"}" style="margin-top:14px">${esc(s.level)}</span>
+    </div>
+  `).join("");
+}
+
+/* ---------- 月份选择器 ---------- */
+const monthWrap = document.getElementById("monthWrap");
+function renderMonthItems(active) {
+  monthWrap.innerHTML = monthNames.map((name, i) => `
+    <div class="month-item ${i === active ? "active" : ""}" data-val="${i}">${name}</div>
+  `).join("");
+  monthWrap.querySelectorAll(".month-item").forEach(item => {
+    item.addEventListener("click", () => {
+      monthWrap.querySelectorAll(".month-item").forEach(x => x.classList.remove("active"));
+      item.classList.add("active");
+      filterMonth(Number(item.dataset.val));
+    });
+  });
+}
+document.getElementById("scrollLeft").onclick  = () => document.getElementById("scrollWrap").scrollBy({ left: -140, behavior: "smooth" });
+document.getElementById("scrollRight").onclick = () => document.getElementById("scrollWrap").scrollBy({ left: 140, behavior: "smooth" });
+
+/* ---------- 记录卡片 ---------- */
+function renderRecords() {
+  document.getElementById("recordGrid").innerHTML = records.map(r => {
+    const mood = moodMap[r.mood] || moodMap.normal;
+    return `
+    <div class="record-card" data-month="${monthOf(r)}">
+      <div class="record-head">
+        <div class="share-title">${esc(r.week)}</div>
+        <div class="mood"><span class="mood-dot ${mood.dot}"></span>${mood.label}</div>
+      </div>
+      <div class="record-date">${esc(r.date)}</div>
+      <div class="record-text">${esc(r.text)}</div>
+      <div class="tag-row">
+        ${(r.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+function filterMonth(month) {
+  document.querySelectorAll("#recordGrid .record-card").forEach(card => {
+    card.style.display = Number(card.dataset.month) === month || month === 0 ? "block" : "none";
+  });
+}
+
+/* ---------- 导航高亮 ---------- */
+const navLinks = document.querySelectorAll(".nav-link, .bottom-item");
+function highlightNav(id) {
+  navLinks.forEach(n => n.classList.toggle("active", n.getAttribute("href") === "#" + id));
+}
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener("click", () => highlightNav(a.getAttribute("href").slice(1)));
+});
+
+/* ---------- 初始化 ---------- */
+initTheme();
+fillDateInfo();
+updateYearProgress();
+renderAchieveStats();
+renderShares();
+renderRecords();
+renderMonthItems(0);
+</script>
+</body>
+</html>
